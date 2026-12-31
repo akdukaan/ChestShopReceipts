@@ -22,8 +22,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 
 public class ChestShopReceipts extends JavaPlugin {
-    /** From this plugin's page on bstats.org. Metrics stay off while this is 0. */
-    private static final int BSTATS_ID = 0;
+    private static final int BSTATS_ID = 36391;
     private static final String DEFAULT_DATE_FORMAT = "MMM d yyyy, HH:mm z";
 
     private ReceiptStore store;
@@ -48,9 +47,7 @@ public class ChestShopReceipts extends JavaPlugin {
         int pageSize = Math.clamp(getConfig().getInt("receipts-per-page", 8), 1, 50);
         Objects.requireNonNull(getCommand("receipts")).setExecutor(new ReceiptsCommand(this, pageSize, dateFormat()));
 
-        if (BSTATS_ID != 0) {
-            new Metrics(this, BSTATS_ID);
-        }
+        new Metrics(this, BSTATS_ID);
     }
 
     @Override

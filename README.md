@@ -12,8 +12,8 @@ Aliases: `/receipt`, `/csreceipts`. Permission: `chestshopreceipts.use` (everyon
 - Receipts are stored in `plugins/ChestShopReceipts/receipts.db` (SQLite). Owners are stored by UUID and shown by
   their current name.
 - Page size, date format and time zone are set in `config.yml`; restart to apply changes.
-- Includes [bStats](https://bstats.org) usage statistics, which stay off until `BSTATS_ID` is set in
-  `ChestShopReceipts.java`. Server owners can opt out in `plugins/bStats/config.yml`.
+- Sends anonymous usage statistics to [bStats](https://bstats.org/plugin/bukkit/ChestShopReceipts/36391).
+  Server owners can opt out in `plugins/bStats/config.yml`.
 
 ## Building
 
