@@ -1,0 +1,18 @@
+name: ChestShopReceipts
+version: '${version}'
+main: com.birdflop.chestshopreceipts.ChestShopReceipts
+description: Lets players look up what they have bought from ChestShop shops.
+api-version: '1.21'
+depend: [ChestShop]
+
+commands:
+  receipts:
+    description: Shows your past ChestShop purchases.
+    usage: /<command> [page]
+    aliases: [receipt, csreceipts]
+    permission: chestshopreceipts.use
+
+permissions:
+  chestshopreceipts.use:
+    description: Allows viewing your own receipts.
+    default: true

@@ -1,0 +1,10 @@
+# Receipts shown on each page of /receipts.
+receipts-per-page: 8
+
+# How purchase times are shown. Pattern letters:
+# https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/time/format/DateTimeFormatter.html
+date-format: "MMM d yyyy, HH:mm z"
+
+# Time zone for purchase times, e.g. "UTC" or "America/New_York".
+# Leave empty to use the server's own time zone.
+time-zone: ""
