@@ -20,3 +20,7 @@ Aliases: `/receipt`, `/csreceipts`. Permission: `chestshopreceipts.use` (everyon
     ./gradlew build
 
 The jar is written to `build/libs/`. Gradle 8.14 itself needs Java 24 or older to run.
+
+## License
+
+[GPL-3.0](LICENSE)
