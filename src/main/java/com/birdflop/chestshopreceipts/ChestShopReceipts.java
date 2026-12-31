@@ -45,7 +45,8 @@ public class ChestShopReceipts extends JavaPlugin {
 
         getServer().getPluginManager().registerEvents(new PurchaseListener(this::save), this);
         int pageSize = Math.clamp(getConfig().getInt("receipts-per-page", 8), 1, 50);
-        Objects.requireNonNull(getCommand("receipts")).setExecutor(new ReceiptsCommand(this, pageSize, dateFormat()));
+        Objects.requireNonNull(getCommand("receipts")).setExecutor(
+                new ReceiptsCommand(this, pageSize, dateFormat(), new Messages(getConfig(), getLogger())));
 
         new Metrics(this, BSTATS_ID);
     }

@@ -11,7 +11,7 @@ Aliases: `/receipt`, `/csreceipts`. Permission: `chestshopreceipts.use` (everyon
 - Only purchases made while the plugin is installed are recorded. Selling to a shop is not.
 - Receipts are stored in `plugins/ChestShopReceipts/receipts.db` (SQLite). Owners are stored by UUID and shown by
   their current name.
-- Page size, date format and time zone are set in `config.yml`; restart to apply changes.
+- Wording, colours, page size, date format and time zone are set in `config.yml`; restart to apply changes.
 - Sends anonymous usage statistics to [bStats](https://bstats.org/plugin/bukkit/ChestShopReceipts/36391).
   Server owners can opt out in `plugins/bStats/config.yml`.
 

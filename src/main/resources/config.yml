@@ -8,3 +8,27 @@ date-format: "MMM d yyyy, HH:mm z"
 # Time zone for purchase times, e.g. "UTC" or "America/New_York".
 # Leave empty to use the server's own time zone.
 time-zone: ""
+
+# Wording and colours, in MiniMessage format: https://docs.papermc.io/adventure/minimessage/format
+# Words in <angle brackets> such as <owner> are filled in by the plugin. You can move them or leave them out.
+# Set a message to "" to not send it at all.
+messages:
+  # <page>, <pages>
+  header: "<gold>Your receipts <gray>(page <page> of <pages>)"
+
+  # <time>, <quantity>, <item>, <owner>, <price>
+  receipt: "<dark_gray><time></dark_gray> <gray><white><quantity>x</white> <item> from <aqua><owner></aqua> for <green><price></green>"
+
+  # Shown when there is more than one page. <newer> and <older> are the buttons below.
+  footer: "<newer>  <dark_gray>|</dark_gray>  <older>"
+  newer-button: "<yellow>« Newer"
+  older-button: "<yellow>Older »"
+  # Shown when hovering over a button. <page>
+  button-hover: "Go to page <page>"
+
+  no-receipts: "<yellow>You haven't bought anything from a chest shop yet."
+  load-failed: "<red>Your receipts could not be loaded. Please try again later."
+  players-only: "<red>Only players have receipts."
+
+  # Used as <owner> when the shop owner's name can't be found.
+  unknown-owner: "Unknown player"

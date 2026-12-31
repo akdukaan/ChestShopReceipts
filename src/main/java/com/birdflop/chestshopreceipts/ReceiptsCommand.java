@@ -6,7 +6,9 @@ import com.Acrobot.ChestShop.UUIDs.NameManager;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -23,17 +25,19 @@ final class ReceiptsCommand implements TabExecutor {
     private final ChestShopReceipts plugin;
     private final int pageSize;
     private final DateTimeFormatter dateFormat;
+    private final Messages messages;
 
-    ReceiptsCommand(ChestShopReceipts plugin, int pageSize, DateTimeFormatter dateFormat) {
+    ReceiptsCommand(ChestShopReceipts plugin, int pageSize, DateTimeFormatter dateFormat, Messages messages) {
         this.plugin = plugin;
         this.pageSize = pageSize;
         this.dateFormat = dateFormat;
+        this.messages = messages;
     }
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(Component.text("Only players have receipts.", NamedTextColor.RED));
+            messages.send(sender, "players-only");
             return true;
         }
         if (args.length > 1) {
@@ -55,7 +59,7 @@ final class ReceiptsCommand implements TabExecutor {
         plugin.loadPage(player.getUniqueId(), page, pageSize).whenComplete((result, error) ->
                 plugin.runOnMainThread(() -> {
                     if (error != null) {
-                        player.sendMessage(Component.text("Your receipts could not be loaded. Please try again later.", NamedTextColor.RED));
+                        messages.send(player, "load-failed");
                     } else {
                         show(player, result);
                     }
@@ -70,35 +74,26 @@ final class ReceiptsCommand implements TabExecutor {
 
     private void show(Player player, ReceiptPage page) {
         if (page.receipts().isEmpty()) {
-            player.sendMessage(Component.text("You haven't bought anything from a chest shop yet.", NamedTextColor.YELLOW));
+            messages.send(player, "no-receipts");
             return;
         }
 
-        player.sendMessage(Component.text("Your receipts ", NamedTextColor.GOLD)
-                .append(Component.text("(page " + page.number() + " of " + page.total() + ")", NamedTextColor.GRAY)));
+        messages.send(player, "header",
+                Placeholder.unparsed("page", String.valueOf(page.number())),
+                Placeholder.unparsed("pages", String.valueOf(page.total())));
         for (Receipt receipt : page.receipts()) {
-            player.sendMessage(line(receipt));
+            messages.send(player, "receipt",
+                    Placeholder.unparsed("time", dateFormat.format(receipt.time())),
+                    Placeholder.unparsed("quantity", String.valueOf(receipt.quantity())),
+                    Placeholder.component("item", itemName(receipt)),
+                    Placeholder.unparsed("owner", ownerName(receipt.owner())),
+                    Placeholder.component("price", price(receipt.price())));
         }
         if (page.total() > 1) {
-            player.sendMessage(Component.text()
-                    .append(pageButton("« Newer", page.number() - 1, page.total()))
-                    .append(Component.text("  |  ", NamedTextColor.DARK_GRAY))
-                    .append(pageButton("Older »", page.number() + 1, page.total())));
+            messages.send(player, "footer",
+                    Placeholder.component("newer", pageButton("newer-button", page.number() - 1, page.total())),
+                    Placeholder.component("older", pageButton("older-button", page.number() + 1, page.total())));
         }
-    }
-
-    private Component line(Receipt receipt) {
-        return Component.text()
-                .color(NamedTextColor.GRAY)
-                .append(Component.text(dateFormat.format(receipt.time()), NamedTextColor.DARK_GRAY))
-                .append(Component.text(" "))
-                .append(Component.text(receipt.quantity() + "x ", NamedTextColor.WHITE))
-                .append(itemName(receipt))
-                .append(Component.text(" from "))
-                .append(Component.text(ownerName(receipt.owner()), NamedTextColor.AQUA))
-                .append(Component.text(" for "))
-                .append(price(receipt.price()))
-                .build();
     }
 
     private static Component price(BigDecimal price) {
@@ -106,31 +101,31 @@ final class ReceiptsCommand implements TabExecutor {
         if (formatted == null || formatted.isEmpty()) {
             formatted = price.toPlainString();
         }
-        return LegacyComponentSerializer.legacySection().deserialize(formatted)
-                .colorIfAbsent(NamedTextColor.GREEN);
+        return LegacyComponentSerializer.legacySection().deserialize(formatted);
     }
 
-    private Component itemName(Receipt receipt) {
+    private static Component itemName(Receipt receipt) {
         try {
             return ItemStack.deserializeBytes(receipt.item()).displayName();
         } catch (RuntimeException e) {
-            return Component.text("[" + receipt.itemType() + "]", NamedTextColor.WHITE);
+            return Component.text("[" + receipt.itemType() + "]");
         }
     }
 
     /** The owner's current name. Never falls back to showing the UUID. */
-    private static String ownerName(UUID owner) {
+    private String ownerName(UUID owner) {
         Account account = NameManager.getAccount(owner);
         String name = account != null ? account.getName() : Bukkit.getOfflinePlayer(owner).getName();
-        return name != null ? name : "Unknown player";
+        return name != null ? name : messages.raw("unknown-owner");
     }
 
-    private static Component pageButton(String text, int target, int total) {
+    private Component pageButton(String key, int target, int total) {
+        Component button = messages.get(key);
         if (target < 1 || target > total) {
-            return Component.text(text, NamedTextColor.DARK_GRAY);
+            return Component.text(PlainTextComponentSerializer.plainText().serialize(button), NamedTextColor.DARK_GRAY);
         }
-        return Component.text(text, NamedTextColor.YELLOW)
-                .hoverEvent(Component.text("Go to page " + target))
+        return button
+                .hoverEvent(messages.get("button-hover", Placeholder.unparsed("page", String.valueOf(target))))
                 .clickEvent(ClickEvent.runCommand("/chestshopreceipts:receipts " + target));
     }
 }

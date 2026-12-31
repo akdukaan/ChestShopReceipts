@@ -24,7 +24,9 @@ import java.lang.reflect.Field;
 import java.math.BigDecimal;
 import java.sql.DriverManager;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -122,6 +124,27 @@ class ChestShopReceiptsTest {
     }
 
     @Test
+    void usesCustomWording() throws Exception {
+        setMessages(Map.of(
+                "header", "",
+                "receipt", "<red><owner> sold you <quantity> for <price>"));
+        setOwnerName("<bold>Sneaky");
+        buy(TransactionType.BUY, "5", false, new ItemStack(Material.DIRT, 2));
+        assertEquals(List.of("<bold>Sneaky sold you 2 for 5"), receipts(""));
+    }
+
+    @Test
+    void fallsBackWhenWordingIsInvalidOrMissing() throws Exception {
+        Map<String, Object> messages = new HashMap<>();
+        messages.put("no-receipts", "§cOld colour codes");
+        messages.put("header", null);
+        setMessages(messages);
+        assertEquals(List.of("You haven't bought anything from a chest shop yet."), receipts(""));
+        buy(TransactionType.BUY, "5", false, new ItemStack(Material.DIRT));
+        assertEquals("Your receipts (page 1 of 1)", receipts("").get(0));
+    }
+
+    @Test
     void savesQueuedPurchasesOnShutdownWithOwnerUuid() throws Exception {
         buy(TransactionType.BUY, "0.10", false, new ItemStack(Material.DIRT, 3));
         File file = new File(plugin.getDataFolder(), "receipts.db");
@@ -138,6 +161,12 @@ class ChestShopReceiptsTest {
             assertTrue(Math.abs(System.currentTimeMillis() - rows.getLong("time")) < 60_000);
             assertFalse(rows.next());
         }
+    }
+
+    private void setMessages(Map<String, ?> messages) {
+        messages.forEach((key, value) -> plugin.getConfig().set("messages." + key, value));
+        server.getPluginManager().disablePlugin(plugin);
+        server.getPluginManager().enablePlugin(plugin);
     }
 
     private void buy(TransactionType type, String price, boolean cancelled, ItemStack... stock) {
