@@ -9,9 +9,6 @@ import org.bukkit.inventory.ItemStack;
 import java.time.Instant;
 import java.util.function.Consumer;
 
-/**
- * Turns completed ChestShop purchases into receipts.
- */
 final class PurchaseListener implements Listener {
     private final Consumer<Receipt> receipts;
 
@@ -26,7 +23,6 @@ final class PurchaseListener implements Listener {
             return;
         }
 
-        // A shop sells one kind of item; the stock array is just that item split into stacks.
         ItemStack item = null;
         int quantity = 0;
         for (ItemStack stack : event.getStock()) {

@@ -26,7 +26,7 @@ public class ChestShopReceipts extends JavaPlugin {
     private static final String DEFAULT_DATE_FORMAT = "MMM d yyyy, HH:mm z";
 
     private ReceiptStore store;
-    /** The only thread that touches {@link #store}, so purchases are saved and read in order. */
+    // ReceiptStore is not thread-safe, so all access goes through this one thread.
     private ExecutorService database;
 
     @Override
@@ -53,7 +53,6 @@ public class ChestShopReceipts extends JavaPlugin {
     @Override
     public void onDisable() {
         if (database != null) {
-            // Finish saving queued purchases before closing.
             database.shutdown();
             try {
                 if (!database.awaitTermination(30, TimeUnit.SECONDS)) {
@@ -82,7 +81,6 @@ public class ChestShopReceipts extends JavaPlugin {
         });
     }
 
-    /** Loads a page off the main thread. Page numbers past the end give the last page. */
     CompletableFuture<ReceiptPage> loadPage(UUID buyer, int page, int pageSize) {
         return CompletableFuture.supplyAsync(() -> {
             try {

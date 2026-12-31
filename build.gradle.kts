@@ -27,7 +27,6 @@ dependencies {
     testImplementation(platform("org.junit:junit-bom:5.11.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-    // Paper bundles this driver at runtime.
     testRuntimeOnly("org.xerial:sqlite-jdbc:3.47.1.0")
     testRuntimeOnly("org.apache.logging.log4j:log4j-core:2.24.1")
 }
@@ -44,7 +43,6 @@ tasks.processResources {
 
 tasks.shadowJar {
     archiveClassifier = ""
-    // bStats refuses to run from its original package, so that plugins don't clash over it.
     relocate("org.bstats", "com.birdflop.chestshopreceipts.bstats")
 }
 

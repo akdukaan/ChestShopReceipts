@@ -114,7 +114,7 @@ class ChestShopReceiptsTest {
         List<String> first = receipts("");
         assertTrue(first.get(0).contains("page 1 of 2"), first.toString());
         assertTrue(first.get(1).contains(" 10x "), first.toString());
-        assertEquals(10, first.size()); // header, 8 receipts, buttons
+        assertEquals(10, first.size());
 
         List<String> last = receipts("99");
         assertTrue(last.get(0).contains("page 2 of 2"), last.toString());
@@ -159,7 +159,6 @@ class ChestShopReceiptsTest {
         return lines;
     }
 
-    /** Stands in for ChestShop's account database, which needs the real plugin running. */
     private void setOwnerName(String name) throws Exception {
         accountCache().put(ownerId, new Account(name, ownerId));
     }

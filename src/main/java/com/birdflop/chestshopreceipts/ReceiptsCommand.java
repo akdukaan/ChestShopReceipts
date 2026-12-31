@@ -19,9 +19,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * {@code /receipts [page]}
- */
 final class ReceiptsCommand implements TabExecutor {
     private final ChestShopReceipts plugin;
     private final int pageSize;
@@ -104,7 +101,6 @@ final class ReceiptsCommand implements TabExecutor {
                 .build();
     }
 
-    /** The price as the server's economy plugin writes it, or the plain number if none answers. */
     private static Component price(BigDecimal price) {
         String formatted = Economy.formatBalance(price);
         if (formatted == null || formatted.isEmpty()) {
@@ -116,7 +112,6 @@ final class ReceiptsCommand implements TabExecutor {
 
     private Component itemName(Receipt receipt) {
         try {
-            // Includes the item tooltip on hover.
             return ItemStack.deserializeBytes(receipt.item()).displayName();
         } catch (RuntimeException e) {
             return Component.text("[" + receipt.itemType() + "]", NamedTextColor.WHITE);

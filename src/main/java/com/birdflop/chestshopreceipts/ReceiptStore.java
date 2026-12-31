@@ -13,9 +13,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * SQLite storage for receipts. Not thread-safe: use it from one thread at a time.
- */
 final class ReceiptStore implements AutoCloseable {
     private final Connection connection;
 
@@ -65,7 +62,6 @@ final class ReceiptStore implements AutoCloseable {
         }
     }
 
-    /** Newest first. */
     List<Receipt> find(UUID buyer, int limit, int offset) throws SQLException {
         try (PreparedStatement statement = connection.prepareStatement(
                 "SELECT owner_uuid, item_type, item, quantity, price, time FROM receipts "
